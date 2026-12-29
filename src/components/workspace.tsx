@@ -31,7 +31,7 @@ export function Workspace() {
   const [askAbout, setAskAbout] = useState("");
 
   const load = useCallback(
-    () => request<BatchSummary>("/api/resumes").then((b) => { setBatch(b); setError(null); }, (e: Error) => setError(e.message)),
+    () => request<BatchSummary>("/api/resumes").then((b) => { setBatch(b); setError(null); return b; }, (e: Error) => { setError(e.message); return null; }),
     [],
   );
   useEffect(() => { void load(); }, [load]);
@@ -41,6 +41,14 @@ export function Workspace() {
     window.scrollTo(0, 0);
   }
 
+  /** A file can finish before the ranking has been reloaded, so reload if it is not there yet. */
+  const openResume = useCallback(async (id: string) => {
+    const find = (b: BatchSummary | null) => b?.candidates.find((c) => c.id === id);
+    const candidate = find(batch) ?? find(await load());
+    setTab("Ranking");
+    window.scrollTo(0, 0);
+    if (candidate) setSelected(candidate);
+  }, [batch, load]);
   const at = batch && selected ? batch.candidates.findIndex((c) => c.id === selected.id) : -1;
 
   return (
@@ -70,7 +78,7 @@ export function Workspace() {
               <Ranking batch={batch} onSelect={setSelected} />
             </div>
             <div hidden={tab !== "Chat"}><Chat batch={batch} candidateId={askAbout} onCandidate={setAskAbout} /></div>
-            <div hidden={tab !== "Upload"}><Upload batch={batch} onChange={load} /></div>
+            <div hidden={tab !== "Upload"}><Upload batch={batch} onChange={load} onOpen={openResume} /></div>
           </>
         )}
       </div>

@@ -46,9 +46,12 @@ label:has(input[type="file"]) {
   cursor: not-allowed;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
+/* In the base layer, so fields that draw their own focus ring can turn this one off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
 }
 
 ::selection {

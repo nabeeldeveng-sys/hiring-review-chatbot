@@ -11,6 +11,7 @@ const PATHS = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   half: "M12 6v7M12 17v.5",
   none: "M7 12h10",
+  person: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 20c.6-3.4 3.4-5 7-5s6.4 1.6 7 5",
   file: "M8 3h6l5 5v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5",
   retry: "M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5",
 } as const;

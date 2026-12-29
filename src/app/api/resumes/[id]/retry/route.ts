@@ -8,5 +8,5 @@ export async function POST(_request: Request, context: RouteContext<"/api/resume
   const { id } = await context.params;
   const row = z.uuid().safeParse(id).success ? await retryResume(id) : null;
   if (!row) return NextResponse.json({ error: "Resume not found" }, { status: 404 });
-  return NextResponse.json({ status: row.status, reason: row.reason });
+  return NextResponse.json({ id: row.id, status: row.status, reason: row.reason });
 }

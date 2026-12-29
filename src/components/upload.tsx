@@ -4,7 +4,7 @@ import { memo, useState, type DragEvent } from "react";
 import { request, type BatchSummary } from "./api";
 import { Icon } from "./icon";
 
-interface UploadResult { status: string; reason: string | null; duplicateOf?: string | null }
+interface UploadResult { id?: string; status: string; reason: string | null; duplicateOf?: string | null }
 interface Job { fileName: string; started: boolean; result?: UploadResult }
 const PARALLEL = 2;
 
@@ -29,7 +29,7 @@ function JobStatus({ job: { started, result } }: { job: Job }) {
   return <span className="text-warn">{result.reason}</span>;
 }
 
-export const Upload = memo(function Upload({ batch, onChange }: { batch: BatchSummary; onChange: () => Promise<void> }) {
+export const Upload = memo(function Upload({ batch, onChange, onOpen }: { batch: BatchSummary; onChange: () => Promise<unknown>; onOpen: (id: string) => void }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [over, setOver] = useState(false);
   const done = jobs.filter((j) => j.result).length;
@@ -100,13 +100,22 @@ export const Upload = memo(function Upload({ batch, onChange }: { batch: BatchSu
         {jobs.length > 0 && (busy ? `Reading ${plural(jobs.length)}` : `${plural(jobs.length)} finished: ${summarize(jobs)}`)}
       </p>
       {jobs.length > 0 && (
-        <ul className={`card px-5 text-[15px] ${busy ? "mt-8" : "mt-3"}`}>
-          {jobs.map((job, i) => (
-            <li key={i} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line py-3.5 last:border-0">
-              <span className="flex min-w-0 items-center gap-2.5 font-medium"><Icon name="file" className="size-[18px] text-muted" /><span className="wrap-anywhere">{job.fileName}</span></span>
-              <JobStatus job={job} />
-            </li>
-          ))}
+        <ul className={`card overflow-hidden text-[15px] ${busy ? "mt-8" : "mt-3"}`}>
+          {jobs.map((job, i) => {
+            const id = job.result?.status === "ready" ? job.result.id : undefined;
+            const line = "flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-left";
+            const content = (
+              <>
+                <span className="flex min-w-0 items-center gap-2.5 font-medium"><Icon name="file" className="size-[18px] text-muted" /><span className="wrap-anywhere">{job.fileName}</span></span>
+                <span className="flex items-center gap-4"><JobStatus job={job} />{id && <span className="flex items-center gap-1 text-sm font-medium text-ink">View<Icon name="next" className="size-4" /></span>}</span>
+              </>
+            );
+            return (
+              <li key={i} className="border-b border-line last:border-0">
+                {id ? <button onClick={() => onOpen(id)} className={`${line} transition-colors hover:bg-wash`}>{content}</button> : <div className={line}>{content}</div>}
+              </li>
+            );
+          })}
         </ul>
       )}
       <section className="mt-12">

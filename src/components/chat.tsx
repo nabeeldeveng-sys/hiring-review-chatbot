@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Answer, Claim } from "@/lib/chat/types";
 import { request, type BatchSummary } from "./api";
+import { CandidatePicker } from "./candidate-picker";
 import { Icon } from "./icon";
 import { Rating } from "./rating";
 
@@ -52,6 +53,7 @@ export const Chat = memo(function Chat({ batch, candidateId, onCandidate }: { ba
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+  const about = batch.candidates.find((c) => c.id === candidateId);
   const last = useRef<HTMLElement>(null);
   useEffect(() => { last.current?.scrollIntoView({ block: "start" }); }, [turns.length]);
 
@@ -93,13 +95,12 @@ export const Chat = memo(function Chat({ batch, candidateId, onCandidate }: { ba
         </div>
       </div>
       <form onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(question); }} className="sticky bottom-0 -mx-2 bg-linear-to-t from-wash from-80% to-transparent px-2 pb-21 pt-8 lg:pb-6">
-        <div className="rounded-2xl bg-white p-2 shadow-float transition-shadow focus-within:shadow-[0_0_0_1px_var(--color-brand),0_0_0_4px_rgb(11_127_82/0.16),0_18px_48px_-12px_rgb(18_24_21/0.28)]">
-          <input id="question" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask a question" aria-label="Question" maxLength={1000} autoComplete="off" className="min-h-11 w-full px-3 text-base outline-none placeholder:text-muted" />
+        <div className="rounded-2xl bg-white p-2 shadow-float transition-shadow has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-brand">
+          <textarea id="question" rows={1} value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={1000} aria-label="Question"
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(question); } }}
+            placeholder={about ? `Ask about ${about.name}` : "Ask about all the resumes"} className="field-sizing-content block max-h-40 min-h-12 w-full resize-none px-2.5 py-3 text-base leading-6 outline-none placeholder:text-muted" />
           <div className="flex items-center justify-between gap-2">
-            <select id="candidate" value={candidateId} onChange={(e) => onCandidate(e.target.value)} aria-label="Candidate" className="min-h-11 min-w-0 max-w-64 rounded-lg bg-white px-2 text-sm text-muted transition-colors hover:bg-wash hover:text-ink sm:min-h-10">
-              <option value="">About: whole batch</option>
-              {[...batch.candidates].sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>About: {c.name}</option>)}
-            </select>
+            <CandidatePicker candidates={batch.candidates} value={candidateId} onChange={onCandidate} />
             <button disabled={busy || !question.trim()} className="btn btn-primary">Ask<Icon name="send" className="size-4" /></button>
           </div>
         </div>

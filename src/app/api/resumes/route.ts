@@ -17,5 +17,5 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) return NextResponse.json({ error: "No file was sent" }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: "File is larger than 4 MB" }, { status: 413 });
   const { row, duplicate } = await addResume(file.name, new Uint8Array(await file.arrayBuffer()));
-  return NextResponse.json({ fileName: file.name, status: row.status, reason: row.reason, duplicateOf: duplicate ? row.fileName : null });
+  return NextResponse.json({ id: row.id, fileName: file.name, status: row.status, reason: row.reason, duplicateOf: duplicate ? row.fileName : null });
 }
