@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #121815;
+  --color-body: #38423d;
+  --color-muted: #5c6761;
+  --color-line: #e4e9e6;
+  --color-line-strong: #ced6d1;
+  --color-wash: #f5f7f6;
+  --color-night: #0d1f18;
+  --color-brand: #0b7f52;
+  --color-brand-dark: #086340;
+  --color-brand-soft: #e9f5ef;
+  --color-invoicing: #0b7f52;
+  --color-ar: #d97a00;
+  --color-payroll: #8e3b8a;
+  --color-review: #8b968f;
+  --color-good: #07633f;
+  --color-good-soft: #e6f5ed;
+  --color-warn: #8a4b05;
+  --color-warn-soft: #fdf3e1;
+  --shadow-card: 0 0 0 1px rgb(18 24 21 / 0.07), 0 1px 2px rgb(18 24 21 / 0.05);
+  --shadow-lift: 0 0 0 1px rgb(18 24 21 / 0.09), 0 8px 24px -8px rgb(18 24 21 / 0.16);
+  --shadow-float: 0 0 0 1px rgb(18 24 21 / 0.08), 0 18px 48px -12px rgb(18 24 21 / 0.28);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(18 24 21 / 0.25);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+button,
+select,
+summary,
+label:has(input[type="file"]) {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #cdeadb;
+}
+
+dialog::backdrop {
+  background: rgb(13 31 24 / 0.45);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[15px] font-medium transition-colors sm:min-h-10 sm:text-sm;
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-button hover:bg-brand-dark disabled:bg-line disabled:text-muted disabled:shadow-none;
+  }
+  .btn-plain {
+    @apply bg-white text-ink shadow-card hover:bg-wash disabled:text-muted disabled:opacity-50;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg bg-white px-3.5 text-base shadow-card transition-shadow placeholder:text-muted hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus:shadow-[0_0_0_1px_var(--color-brand),0_0_0_4px_rgb(11_127_82/0.16)] focus:outline-none sm:min-h-10 sm:text-sm;
+  }
+  .card {
+    @apply rounded-xl bg-white shadow-card;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: panel-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 200ms ease-out;
+  }
+  .working {
+    animation: working 900ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes working {
+  from {
+    opacity: 0.35;
+  }
+}
